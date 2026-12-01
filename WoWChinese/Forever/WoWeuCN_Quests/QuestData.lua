@@ -1,5 +1,5 @@
-WoWeuCN_Quests_base = "1.60.1.70790";   -- version
-WoWeuCN_Quests_date = "2026-11-04"; -- date of creation base
+WoWeuCN_Quests_base = "1.60.1.71139";   -- version
+WoWeuCN_Quests_date = "2026-12-01"; -- date of creation base
 
 WoWeuCN_Quests_lang = "CN";      -- language
 
