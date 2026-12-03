@@ -1,6 +1,6 @@
-﻿## Interface: 120105
+﻿## Interface: 120107
 ## Title: WoWeuCN-Tooltips
-## Version: 12.1.5.9
+## Version: 12.1.7.0
 ## Notes_en: AddOn displays the translated information in Chinese.
 ## Category: Translation
 ## Author: qqytqqyt
