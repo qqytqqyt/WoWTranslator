@@ -1,6 +1,6 @@
-## Interface: 120105
+## Interface: 120107
 ## Title: WoWeuCN-Interface
-## Version: 12.1.5.10
+## Version: 12.1.7.0
 ## Notes_en: AddOn translates the game interface (global strings) into Chinese.
 ## Category: Translation
 ## Author: qqytqqyt
