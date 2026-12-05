@@ -867,6 +867,136 @@ local function WoWeuCN_Interface_GetSpellNameMap()
   return WoWeuCN_Interface_SpellNameMap;
 end
 
+local function WoWeuCN_Interface_ChallengeName(id)
+  local _, name = GetAchievementInfo(id);
+  return name;
+end
+
+local function WoWeuCN_Interface_ChallengeText(id)
+  local _, _, _, _, _, _, _, description = GetAchievementInfo(id);
+  return description;
+end
+
+local function WoWeuCN_Interface_AddLegacyCriteria(map)
+  local lists = WoWeuCN_Interface_LegacyCriteria;
+  if (type(lists) ~= "table" or type(GetAchievementNumCriteria) ~= "function"
+      or type(GetAchievementCriteriaInfo) ~= "function") then
+    return;
+  end
+  for i = 1, #lists, 2 do
+    local id, keyed = lists[i], lists[i + 1];
+    local ok, count = pcall(GetAchievementNumCriteria, id);
+    if (ok and type(keyed) == "table" and type(count) == "number") then
+      local byId = {};
+      for k = 1, #keyed, 2 do
+        byId[keyed[k]] = keyed[k + 1];
+      end
+      for j = 1, count do
+        local infoOk, text, _, _, _, _, _, _, _, _, criteriaID = pcall(GetAchievementCriteriaInfo, id, j);
+        if (infoOk and criteriaID ~= nil and not (issecretvalue and issecretvalue(criteriaID))) then
+          WoWeuCN_Interface_AddFirst(map, text, byId[criteriaID]);
+        end
+      end
+    end
+  end
+end
+
+local WoWeuCN_Interface_LegacyPendingItems = {};
+
+local function WoWeuCN_Interface_ItemName(id)
+  local getName = C_Item and C_Item.GetItemNameByID;
+  if (type(getName) ~= "function") then
+    return nil;
+  end
+  local ok, name = pcall(getName, id);
+  if (ok and type(name) == "string" and name ~= "" and not (issecretvalue and issecretvalue(name))) then
+    return name;
+  end
+  return nil;
+end
+
+local function WoWeuCN_Interface_AddLegacyRewards(map)
+  local items = WoWeuCN_Interface_LegacyRewardItems;
+  WoWeuCN_Interface_LegacyPendingItems = {};
+  if (type(items) == "table") then
+    for i = 1, #items, 2 do
+      local name = WoWeuCN_Interface_ItemName(items[i]);
+      if (name) then
+        WoWeuCN_Interface_AddFirst(map, name, items[i + 1]);
+      else
+        table.insert(WoWeuCN_Interface_LegacyPendingItems, i);
+        if (C_Item and type(C_Item.RequestLoadItemDataByID) == "function") then
+          pcall(C_Item.RequestLoadItemDataByID, items[i]);
+        end
+      end
+    end
+  end
+  local consts = type(Constants) == "table" and Constants.LegacyConsts;
+  local faction = type(consts) == "table" and consts.LEGACY_REWARD_TRACK_FACTION_ID;
+  local factions = _G["C_MajorFactions"];
+  local list = WoWeuCN_Interface_LegacyRewards;
+  if (not faction or type(factions) ~= "table" or type(factions.GetRenownLevels) ~= "function"
+      or type(factions.GetRenownRewardsForLevel) ~= "function" or type(list) ~= "table") then
+    return;
+  end
+  local byId = {};
+  for i = 1, #list, 2 do
+    byId[list[i]] = list[i + 1];
+  end
+  local ok, levels = pcall(factions.GetRenownLevels, faction);
+  if (not ok or type(levels) ~= "table") then
+    return;
+  end
+  for _, levelInfo in ipairs(levels) do
+    local rewardsOk, rewards = pcall(factions.GetRenownRewardsForLevel, faction, levelInfo.level);
+    if (rewardsOk and type(rewards) == "table") then
+      for _, reward in ipairs(rewards) do
+        if (type(reward) == "table" and reward.renownRewardID) then
+          WoWeuCN_Interface_AddFirst(map, reward.name, byId[reward.renownRewardID]);
+        end
+      end
+    end
+  end
+end
+
+local function WoWeuCN_Interface_BuildLegacyText()
+  local map = {};
+  WoWeuCN_Interface_AddFlatById(map, WoWeuCN_Interface_LegacyCategories, GetCategoryInfo);
+  WoWeuCN_Interface_AddFlatById(map, WoWeuCN_Interface_LegacyChallenges, WoWeuCN_Interface_ChallengeName);
+  WoWeuCN_Interface_AddFlatById(map, WoWeuCN_Interface_LegacyChallengeTexts, WoWeuCN_Interface_ChallengeText);
+  WoWeuCN_Interface_AddLegacyCriteria(map);
+  WoWeuCN_Interface_AddLegacyRewards(map);
+
+  local spells = WoWeuCN_Interface_GetSpellNameMap();
+  local places = (type(WoWeuCN_Interface_Areas) == "table" and type(C_Map) == "table")
+      and WoWeuCN_Interface_BuildMapText() or {};
+  return setmetatable(map, { __index = function(_, text)
+    local zh = spells[text];
+    if (zh == nil) then
+      zh = places[text];
+    end
+    return zh;
+  end });
+end
+
+local function WoWeuCN_Interface_ComposeLegacyText(map, text)
+  local pending = WoWeuCN_Interface_LegacyPendingItems;
+  local items = WoWeuCN_Interface_LegacyRewardItems;
+  if (#pending == 0 or type(items) ~= "table") then
+    return nil;
+  end
+  for i = #pending, 1, -1 do
+    local index = pending[i];
+    local name = WoWeuCN_Interface_ItemName(items[index]);
+    if (name) then
+      table.remove(pending, i);
+      WoWeuCN_Interface_AddFirst(map, name, items[index + 1]);
+    end
+  end
+  local zh = rawget(map, text);
+  return type(zh) == "string" and zh or nil;
+end
+
 local WoWeuCN_Interface_StaticProfessionText = nil;
 
 local function WoWeuCN_Interface_GetStaticProfessionText()
@@ -976,6 +1106,8 @@ local WoWeuCN_Interface_DbContexts = {
     compose = WoWeuCN_Interface_ComposeProfessionText, names = true },
   { roots = { "PlayerSpellsFrame" }, data = "SpellNames", api = "C_Spell",
     build = WoWeuCN_Interface_BuildSpellBookText, names = true },
+  { roots = { "LegacySystemFrame" }, data = "LegacyChallenges", build = WoWeuCN_Interface_BuildLegacyText,
+    event = "UPDATE_FACTION", compose = WoWeuCN_Interface_ComposeLegacyText, names = true },
 };
 
 local function WoWeuCN_Interface_DbMapGet(map, text, context)
@@ -1431,6 +1563,46 @@ function WoWeuCN_Interface_InitMenuHook()
   hooksecurefunc("UnitPopup_OpenMenu", WoWeuCN_Interface_OnUnitPopupOpened);
 end
 
+local function WoWeuCN_Interface_Number(ok, value)
+  if (not ok or (issecretvalue and issecretvalue(value)) or type(value) ~= "number") then
+    return nil;
+  end
+  return value;
+end
+
+local function WoWeuCN_Interface_IsAchievementTitle(fontString)
+  local parent = fontString:GetParent();
+  if (type(parent) ~= "table" or parent.Label ~= fontString) then
+    return false;
+  end
+  if (type(parent.Shield) ~= "table" or type(parent.Tracked) ~= "table") then
+    return false;
+  end
+  if (type(fontString.SetWidth) ~= "function" or type(fontString.GetStringWidth) ~= "function") then
+    return false;
+  end
+  local ok, protected = pcall(fontString.IsProtected, fontString);
+  if (not ok or (issecretvalue and issecretvalue(protected)) or protected) then
+    return false;
+  end
+  local restrictedOk, restricted = pcall(fontString.IsAnchoringRestricted, fontString);
+  if (not restrictedOk or (issecretvalue and issecretvalue(restricted)) or restricted) then
+    return false;
+  end
+  return true;
+end
+
+local function WoWeuCN_Interface_FitAchievementTitle(fontString)
+  local maxWidth = rawget(_G, "ACHIEVEMENTBUTTON_LABELWIDTH");
+  if (type(maxWidth) == "number" and maxWidth > 0) then
+    pcall(fontString.SetWidth, fontString, maxWidth);
+  end
+  local textWidth = WoWeuCN_Interface_Number(pcall(fontString.GetStringWidth, fontString));
+  if (textWidth and textWidth > 0) then
+    pcall(fontString.SetWidth, fontString, textWidth + 4);
+  end
+end
+
 local function WoWeuCN_Interface_TranslateFontString(fontString)
   local text = fontString:GetText();
   if (issecretvalue and issecretvalue(text)) then
@@ -1466,6 +1638,9 @@ local function WoWeuCN_Interface_TranslateFontString(fontString)
   WoWeuCN_Interface_SuppressHook = false;
   if (not ok) then
     return 0;
+  end
+  if (WoWeuCN_Interface_IsAchievementTitle(fontString)) then
+    WoWeuCN_Interface_FitAchievementTitle(fontString);
   end
   return 1;
 end
