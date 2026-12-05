@@ -723,6 +723,23 @@ local function AddTranslatedTooltipData(tooltip, translatedData, formatter, kind
   tooltip:Show()
 end
 
+-- AchievementTemplateMixin:Init (SetAsTracked) sizes the card title to the English name:
+-- SetWidth(ACHIEVEMENTBUTTON_LABELWIDTH), SetText, SetWidth(GetStringWidth() + 4). The Legacy cards anchor
+-- the title at its left edge and centre it in that box, so a shorter Chinese title sat shifted right and a
+-- longer one wrapped onto the description. The same sizing is done again for the Chinese title.
+local function FitAchievementTitle(label)
+  if not label.SetWidth or not label.GetStringWidth then
+    return
+  end
+  if type(ACHIEVEMENTBUTTON_LABELWIDTH) == "number" then
+    label:SetWidth(ACHIEVEMENTBUTTON_LABELWIDTH)
+  end
+  local width = label:GetStringWidth()
+  if type(width) == "number" and width > 0 then
+    label:SetWidth(width + 4)
+  end
+end
+
 function OnAchievement(self, elementData)  
   if (WoWeuCN_Tooltips_N_PS["active"]=="0" or WoWeuCN_Tooltips_N_PS["transachievement"]=="0") then
     return
@@ -735,6 +752,7 @@ function OnAchievement(self, elementData)
         local title = achievementData[1]
         WoWeuCN_Tooltips_ApplyAddonFont(self.Label)
         self.Label:SetText(title);
+        FitAchievementTitle(self.Label)
         local description = achievementData[2]
         if ( description ) then
           if (self.Description) then
