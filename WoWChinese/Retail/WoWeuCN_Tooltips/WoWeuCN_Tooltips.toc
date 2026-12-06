@@ -1,6 +1,6 @@
 ﻿## Interface: 120107
 ## Title: WoWeuCN-Tooltips
-## Version: 12.1.7.0
+## Version: 12.1.7.1
 ## Notes_en: AddOn displays the translated information in Chinese.
 ## Category: Translation
 ## Author: qqytqqyt
@@ -27,4 +27,5 @@ FontFallback.lua
 AdvancedInterface.lua
 WoWeuCN_Tooltips.lua
 Nameplates.lua
+Search.lua
 WoWeuCN_Tooltips.xml
