@@ -83,6 +83,16 @@ function Data.Blocks(kind, size, ...)
   end
 end
 
+-- The blocks of a kind, by number: the stored texts themselves, for code that reads through a
+-- whole store (the name search). Nothing is copied and no block is read into a table.
+function Data.Raw(kind)
+  local store = stores[kind]
+  if (store == nil) then
+    return nil
+  end
+  return store.blocks
+end
+
 -- The text of a key, in a store of one text per key.
 function Data.Get(kind, key)
   local text = Line(kind, key)

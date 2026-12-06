@@ -153,6 +153,7 @@ function WoWeuCN_Tooltips_SlashCommand(msg)
       print ("WOWeuCN-Tooltips - 指令说明:");
       print ("      /woweucn-tooltips on  - 启用Tooltips翻译模块");
       print ("      /woweucn-tooltips off - 禁用Tooltips翻译模块");
+      print ("      /wcns - 按中文名称搜索物品、法术、NPC");
    end
 end
 
@@ -756,6 +757,8 @@ function WoWeuCN_Tooltips_OnEvent(self, event, name, ...)
       WoWeuCN_Tooltips_BlizzardOptions();
       -- only now: the options panel built above keeps the bundled font whatever font is picked
       WoWeuCN_Tooltips_ApplyFontChoice();
+      -- the search by Chinese name: its minimap button and /wcns (Search.lua)
+      WoWeuCN_Tooltips_InitSearch();
       WoWeuCN_Tooltips_wait(2, Broadcast)
       WoWeuCN_Tooltips:UnregisterEvent("ADDON_LOADED");
       WoWeuCN_Tooltips.ADDON_LOADED = nil;
