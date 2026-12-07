@@ -8,6 +8,7 @@ WoWeuCN_Interface_Messages = {
     isactive   = "已启用",
     isinactive = "未启用",
     author     = "PVE (EU) - Vibe Coding",
+    authors    = { ["PVE (EU)"] = { Horde = "Vibe Coding" } },
  };
 
 WoWeuCN_Interface_Options = {

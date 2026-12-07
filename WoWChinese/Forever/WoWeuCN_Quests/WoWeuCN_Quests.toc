@@ -1,6 +1,6 @@
 ﻿## Interface: 16001
 ## Title: WoWeuCN-Quests
-## Version: Forever 1.60.1.15
+## Version: Forever 1.60.1.16
 ## Notes_en: AddOn displays the translated quest informations in Chinese.
 ## Notes: Inspired from WoWpoPolsku-Quests (https://wowpopolsku.pl).
 ## Category: Translation
@@ -17,5 +17,6 @@ QuestData.lua
 QuestData_cn.lua
 FontChoice.lua
 LoginNotice.lua
+Author.lua
 WoWeuCN_Quests.lua
 WoWeuCN_Quests.xml
