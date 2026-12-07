@@ -29,6 +29,7 @@ WoWeuCN_Quests_Messages = {
     currquests = "当前任务", 
     avaiquests = "可用任务", 
     author     = "PVE (EU) - Vibe Coding",
+    authors    = { ["PVE (EU)"] = { Horde = "Vibe Coding" } },
  }; 
  WoWeuCN_Quests_Interface = { 
     active     = "激活插件", 

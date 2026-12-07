@@ -1,6 +1,6 @@
 ﻿## Interface: 16001
 ## Title: WoWeuCN-Tooltips
-## Version: Forever 1.60.1.22
+## Version: Forever 1.60.1.23
 ## Notes_en: AddOn displays the translated information in Chinese.
 ## Category: Translation
 ## Author: qqytqqyt
@@ -22,6 +22,7 @@ ChatFilter.lua
 LiveNumbers.lua
 FontChoice.lua
 LoginNotice.lua
+Author.lua
 FontFallback.lua
 AdvancedInterface.lua
 WoWeuCN_Tooltips.lua

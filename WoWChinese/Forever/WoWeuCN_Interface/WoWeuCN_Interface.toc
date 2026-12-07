@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: WoWeuCN-Interface
-## Version: Forever 1.60.1.14
+## Version: Forever 1.60.1.15
 ## Notes_en: AddOn translates the game interface (global strings) into Chinese.
 ## Category: Translation
 ## Author: qqytqqyt
@@ -15,5 +15,6 @@ GlobalStringsData_cn.lua
 DatabaseNames_cn.lua
 FontChoice.lua
 LoginNotice.lua
+Author.lua
 WoWeuCN_Interface.lua
 WoWeuCN_Interface.xml
