@@ -1,5 +1,5 @@
-﻿WoWeuCN_Tooltips_base = "1.60.1.70790";   -- version
-WoWeuCN_Tooltips_date = "2026-11-04"; -- date of creation base
+﻿WoWeuCN_Tooltips_base = "1.60.1.71346";   -- version
+WoWeuCN_Tooltips_date = "2026-12-10"; -- date of creation base
 
 WoWeuCN_Tooltips_lang = "CN";      -- language
 
